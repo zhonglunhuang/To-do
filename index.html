@@ -1,60 +1,408 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
     <head>
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Document</title>
+        <title>To-Do List Demo</title>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
         <script src="app.js" defer type="module"></script>
         <style>
-            
-            #token span {
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Noto Sans TC', sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            h1 {
                 text-align: center;
-                font-weight: normal;
-                word-wrap:break-word;
-                
-                font-size: 16px;
-                
+                color: white;
+                margin-bottom: 30px;
+                font-size: 2.5rem;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            }
+
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+
+            @media (max-width: 768px) {
+                .main-content {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .auth-section {
+                background: white;
+                padding: 25px;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            }
+
+            .todo-section {
+                background: white;
+                padding: 25px;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            }
+
+            .section-title {
+                color: #667eea;
+                margin-bottom: 20px;
+                font-size: 1.5rem;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 5px;
+                color: #333;
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 12px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                font-size: 1rem;
+                transition: border-color 0.3s;
+            }
+
+            .form-group input:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+            button {
+                width: 100%;
+                padding: 12px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: transform 0.2s, box-shadow 0.2s;
+                margin-top: 10px;
+            }
+
+            button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+            button:active {
+                transform: translateY(0);
+            }
+
+            .btn-secondary {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            }
+
+            .btn-danger {
+                background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            }
+
+            #token {
+                margin: 15px 0;
+                padding: 15px;
+                background: #f5f5f5;
+                border-radius: 8px;
+                display: none;
+            }
+
+            #token.show {
+                display: block;
+            }
+
+            #token h3 {
+                color: #333;
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            #token-text {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-size: 0.85rem;
+                min-height: 80px;
+                resize: vertical;
+                background: white;
+            }
+
+            .status-message {
+                margin-top: 10px;
+                padding: 10px;
+                border-radius: 5px;
+                font-size: 0.9rem;
+                display: none;
+            }
+
+            .status-message.show {
+                display: block;
+            }
+
+            .status-message.success {
+                background: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+            }
+
+            .status-message.error {
+                background: #f8d7da;
+                color: #721c24;
+                border: 1px solid #f5c6cb;
+            }
+
+            #addForm {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            #addForm input {
+                flex: 1;
+                padding: 12px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                font-size: 1rem;
+            }
+
+            #addForm input:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+            #addForm button {
+                width: auto;
+                padding: 12px 30px;
+                margin-top: 0;
+            }
+
+            .todo-list {
+                list-style: none;
+            }
+
+            .todo-list li {
+                background: #f9f9f9;
+                padding: 15px;
+                margin-bottom: 10px;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                transition: all 0.3s;
+                border: 2px solid transparent;
+            }
+
+            .todo-list li:hover {
+                border-color: #667eea;
+                transform: translateX(5px);
+            }
+
+            .todo-list li.completed {
+                opacity: 0.7;
+            }
+
+            .todo-list li.completed span {
+                text-decoration: line-through;
+                color: #999;
+            }
+
+            .todo-list input[type="checkbox"] {
+                width: 20px;
+                height: 20px;
+                cursor: pointer;
+                accent-color: #667eea;
+            }
+
+            .todo-list span {
+                flex: 1;
+                font-size: 1rem;
+                color: #333;
+            }
+
+            .todo-list button {
+                width: auto;
+                padding: 8px 15px;
+                background: #f44336;
+                font-size: 0.9rem;
+                margin-top: 0;
+            }
+
+            .todo-list button:hover {
+                background: #d32f2f;
+            }
+
+            .tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .tab-btn {
+                flex: 1;
+                padding: 10px;
+                background: #f0f0f0;
+                color: #333;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 500;
+                transition: all 0.3s;
+                margin-top: 0;
+            }
+
+            .tab-btn.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .tab-content {
+                display: none;
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 40px;
+                color: #999;
+            }
+
+            .empty-state svg {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 15px;
+                opacity: 0.3;
+            }
+
+            .auth-controls {
+                display: flex;
+                gap: 10px;
+                margin-top: 15px;
+            }
+
+            .auth-controls button {
+                margin-top: 0;
+            }
+
+            .hidden {
+                display: none;
             }
         </style>
     </head>
     <body>
-        <form id="form">
-            <h3>EMAIL</h3>
-            <input type="email" name="email" id="email" />
-            <h3>NICKNAME</h3>
-            <input type="text" name="nickname" id="nickname" />
-            <h3>PASSWORD</h3>
-            <input type="password" name="password" id="password" />
-            <button type="submit" value="註冊" src="#">註冊</button>
-        </form>
-        <hr />
-        <form id="login">
-            <h3>EMAIL</h3>
-            <input type="email" name="email" id="email-login" />
-            <h3>PASSWORD</h3>
-            <input type="password" name="password" id="password-login" />
-            <button type="submit" value="login" src="#">登入</button>
-        </form>
-        <div id="token">
-            <H3>Token:<br><textarea id="token-text">尚未取得token</textarea></H3>
+        <div class="container">
+            <h1>📝 To-Do List Demo</h1>
+
+            <div class="main-content">
+                <!-- 認證區域 -->
+                <div class="auth-section">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="login-tab">登入</button>
+                        <button class="tab-btn" data-tab="register-tab">註冊</button>
+                    </div>
+
+                    <!-- 登入表單 -->
+                    <div id="login-tab" class="tab-content active">
+                        <form id="login">
+                            <div class="form-group">
+                                <label for="email-login">Email</label>
+                                <input type="email" name="email" id="email-login" placeholder="請輸入 Email" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="password-login">密碼</label>
+                                <input type="password" name="password" id="password-login" placeholder="請輸入密碼" required />
+                            </div>
+                            <button type="submit">登入</button>
+                            <div id="login-message" class="status-message"></div>
+                        </form>
+                    </div>
+
+                    <!-- 註冊表單 -->
+                    <div id="register-tab" class="tab-content">
+                        <form id="form">
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" name="email" id="email" placeholder="請輸入 Email" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="nickname">暱稱</label>
+                                <input type="text" name="nickname" id="nickname" placeholder="請輸入暱稱" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="password">密碼</label>
+                                <input type="password" name="password" id="password" placeholder="請輸入密碼" required />
+                            </div>
+                            <button type="submit">註冊</button>
+                            <div id="register-message" class="status-message"></div>
+                        </form>
+                    </div>
+
+                    <!-- Token 顯示 -->
+                    <div id="token">
+                        <h3>Token</h3>
+                        <textarea id="token-text" readonly>尚未取得 token</textarea>
+                    </div>
+
+                    <!-- 已登入控制 -->
+                    <div id="auth-controls" class="auth-controls hidden">
+                        <form id="checkform" style="flex: 1;">
+                            <button type="submit" class="btn-secondary">檢查登入</button>
+                        </form>
+                        <form id="logout" style="flex: 1;">
+                            <button type="submit" class="btn-danger">登出</button>
+                        </form>
+                    </div>
+                    <div id="auth-status" class="status-message"></div>
+                </div>
+
+                <!-- 待辦事項區域 -->
+                <div class="todo-section">
+                    <h2 class="section-title">我的待辦事項</h2>
+
+                    <form id="addForm">
+                        <input type="text" placeholder="請輸入待辦事項..." required />
+                        <button type="submit">新增</button>
+                    </form>
+
+                    <div id="todo-content">
+                        <div class="empty-state">
+                            <p>請先登入以查看待辦事項</p>
+                        </div>
+                    </div>
+
+                    <ul class="todo-list hidden"></ul>
+                </div>
+            </div>
         </div>
-        <form id="checkform">
-            <button type="submit">檢查登入</button>
-            <span id='result'></span>
-        </form>
-        <hr>
-        <form id="logout">
-            <button type="submit">登出</button>
-            <span id='result2'></span>
-        </form>
-        <hr>
-        <form id="addForm">
-            <input type="text" placeholder="請輸入代辦事項">
-            <button type="submit">送出</button>
-        </form>
-        <hr>
-        <ul>
-        </ul>
     </body>
 </html>
